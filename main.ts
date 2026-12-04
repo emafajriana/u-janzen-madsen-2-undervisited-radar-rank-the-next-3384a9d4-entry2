@@ -259,9 +259,12 @@ function runDir(inDir: string, outDir: string): boolean {
 }
 
 function main(): void {
-  // The server grader mounts the case files at /input and /output; the
-  // local dev driver presents the same pair relative to the working
-  // directory. Absolute paths win when both exist.
+  // The dev driver names the case directories in the environment; the
+  // server grader mounts them at /input and /output; the same pair
+  // relative to the working directory is the last file-based fallback.
+  const envIn = process.env.MAKEFUN_INPUT_DIR;
+  const envOut = process.env.MAKEFUN_OUTPUT_DIR;
+  if (envIn && envOut && runDir(envIn, envOut)) return;
   if (runDir("/input", "/output")) return;
   if (runDir("input", "output")) return;
   const text = readFileSync(0, "utf8");
