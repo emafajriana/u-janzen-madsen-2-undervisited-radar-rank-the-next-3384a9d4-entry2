@@ -244,19 +244,26 @@ function solveSnapshot(text: string): string {
   return JSON.stringify({ ranked });
 }
 
-function main(): void {
-  const inDir = "/input";
-  const outDir = "/output";
-  if (existsSync(inDir)) {
-    mkdirSync(outDir, { recursive: true });
-    for (const name of readdirSync(inDir)) {
-      if (!name.endsWith(".in")) continue;
-      const text = readFileSync(join(inDir, name), "utf8");
-      const outName = name.slice(0, name.length - 3) + ".out";
-      writeFileSync(join(outDir, outName), solveSnapshot(text) + "\n");
-    }
-    return;
+// Process every snapshot in an input directory into the matching
+// output directory. Returns false when the input directory is absent.
+function runDir(inDir: string, outDir: string): boolean {
+  if (!existsSync(inDir)) return false;
+  mkdirSync(outDir, { recursive: true });
+  for (const name of readdirSync(inDir)) {
+    if (!name.endsWith(".in")) continue;
+    const text = readFileSync(join(inDir, name), "utf8");
+    const outName = name.slice(0, name.length - 3) + ".out";
+    writeFileSync(join(outDir, outName), solveSnapshot(text) + "\n");
   }
+  return true;
+}
+
+function main(): void {
+  // The server grader mounts the case files at /input and /output; the
+  // local dev driver presents the same pair relative to the working
+  // directory. Absolute paths win when both exist.
+  if (runDir("/input", "/output")) return;
+  if (runDir("input", "output")) return;
   const text = readFileSync(0, "utf8");
   process.stdout.write(solveSnapshot(text) + "\n");
 }
